@@ -1,0 +1,29 @@
+{
+  "name": "loskutiya",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "eslint src sim tests",
+    "format": "prettier --write src sim tests",
+    "sim": "tsx sim/run.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "@playwright/test": "1.60.0",
+    "@types/node": "^24",
+    "eslint": "^9",
+    "globals": "^16",
+    "prettier": "^3",
+    "tsx": "^4",
+    "typescript": "^5.9",
+    "typescript-eslint": "^8",
+    "vite": "^7.3",
+    "vitest": "^4"
+  }
+}
