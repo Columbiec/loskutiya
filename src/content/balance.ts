@@ -34,4 +34,5 @@ export const B = {
   decisionSeconds: [8, 12],
   echoCap: 3,
   stepMs: 440,
+  replayMs: 3600,
 } as const;

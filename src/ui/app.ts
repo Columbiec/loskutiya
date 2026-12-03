@@ -165,12 +165,9 @@ function home() {
   ] as const;
   return (
     '<section class="hero"><div class="hero-copy">' +
-    flag(t("tagline"), "sprout") +
     "<h1>" +
     t("titleEng") +
-    '</h1><p class="hero-tag">' +
-    t("hero") +
-    '.</p><p class="intro">' +
+    '</h1><p class="intro">' +
     t("intro") +
     '</p><div class="hero-actions">' +
     act(
@@ -759,6 +756,7 @@ function quiltBoard(s: Game) {
         '<button class="cell ' +
         (blocked ? "flood " : atRisk ? "next-flood " : "") +
         (cell ? "occupied" : "blank") +
+        (moving && from === i ? " move-from" : "") +
         '" data-cell="' +
         i +
         '" aria-label="' +
@@ -1206,6 +1204,7 @@ function render() {
 }
 function openDialog(id: string) {
   if (!modal) lastFocus = document.activeElement as HTMLElement;
+  if (anim >= 0) stopAnim();
   modal = id;
   render();
 }
@@ -1254,14 +1253,18 @@ function tick() {
   }
   tone("tick", anim);
   render();
-  timer = setTimeout(() => {
-    anim++;
-    tick();
-  }, B.stepMs / data.settings.speed);
+  timer = setTimeout(
+    () => {
+      anim++;
+      tick();
+    },
+    Math.min(B.stepMs, B.replayMs / renderSteps) / data.settings.speed,
+  );
 }
 function harvest() {
   modal = "";
   if (!apply({ type: "harvest" }, false)) return;
+  window.scrollTo(0, 0);
   renderSteps = g().last.steps.length;
   if (
     renderSteps &&
@@ -1647,7 +1650,12 @@ app.addEventListener("click", (e) => {
 });
 app.addEventListener("focusin", (e) => {
   const cell = (e.target as HTMLElement).dataset.cell;
-  if (cell !== undefined && selected !== null && !lastTouch)
+  if (
+    cell !== undefined &&
+    selected !== null &&
+    !lastTouch &&
+    Number(cell) !== aim
+  )
     forecast(Number(cell));
 });
 app.addEventListener("pointerover", (e) => {
@@ -1774,7 +1782,6 @@ document.addEventListener("keydown", (e) => {
     app
       .querySelector<HTMLElement>('[data-cell="' + next + '"]')
       ?.focus({ preventScroll: true });
-    forecast(next);
     return;
   }
 });

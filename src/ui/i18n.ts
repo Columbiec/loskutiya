@@ -7,8 +7,6 @@ export const ru = {
   settings: "Настройки",
   sound: "Звук",
   close: "Закрыть",
-  tagline: "Головоломка с лоскутами",
-  hero: "Из лоскутов складываются земли",
   intro:
     "Положите поле у воды, соберите рощу или обустройте хутор. За четыре сезона на каждом поле нужно набрать достаточно очков и справиться с испытанием региона.",
   start: "Начать забег",
@@ -19,7 +17,7 @@ export const ru = {
   table: "Мастерская",
   day: "Ежедневный забег",
   dayText:
-    "Один стартовый набор и одна последовательность событий для всех игроков.",
+    "У всех одинаковые условия на старте. Дальше всё зависит от ваших ходов.",
   chest: "Сундук швеи",
   chestText: "Тратьте катушки на новые стартовые колоды, лоскуты и реликвии.",
   catalog: "Атлас лоскутов",
@@ -65,7 +63,7 @@ export const ru = {
   selectHint: "Возьмите лоскут из руки под полем.",
   placeHint: "Выберите место на поле.",
   commit: "Уложить",
-  doneHint: "Укладок больше нет. Можно собирать урожай.",
+  doneHint: "Больше лоскутов уложить нельзя. Проверьте счёт перед сбором.",
   empty: "Пустая клетка",
   flood: "Затоплено",
   move: "Переместить",
@@ -186,7 +184,7 @@ export const ru = {
   dailyMode: "Ежедневный узор",
   currentScore: "Очки на поле",
   targetReached: "Цель достигнута",
-  pointsLeft: "До цели:",
+  pointsLeft: "До цели осталось",
   needEmpty: "Здесь уже есть лоскут. Выберите пустую клетку.",
   nextFlood: "Затопит в следующем сезоне",
   floodLegend:
@@ -225,8 +223,6 @@ export const en: Record<Key, string> = {
   settings: "Settings",
   sound: "Sound",
   close: "Close",
-  tagline: "A tile-laying roguelite",
-  hero: "Stitch a little world of your own",
   intro:
     "Lay patches of land, connect their biomes and reap the harvest. Every new pattern is a different run.",
   start: "Start a run",
@@ -402,7 +398,7 @@ export const en: Record<Key, string> = {
   dailyMode: "Daily pattern",
   currentScore: "Board score",
   targetReached: "Target reached",
-  pointsLeft: "Points to go:",
+  pointsLeft: "Points to go ·",
   needEmpty: "This cell already has a tile. Choose an empty cell.",
   nextFlood: "Floods next season",
   floodLegend:
