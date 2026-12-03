@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лоскутия — один页游</title>
+  <style>
+    * { box-sizing: border-font; margin: 0; padding: 0; }
+    body {
+      font-family: "Avenir Next", "Trebuchet MS", Arial, sans-serif;
+      background: #f6f2e7;
+      color: #303d33;
+      padding: 40px 20px;
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    .brand { font: 600 32px Georgia, serif; letter-spacing: -0.08em; color: #304f3f; margin-bottom: 32px; }
+    .h1 { font-size: 28px; margin-bottom: 16px; }
+    .h2 { font-size: 20px; margin-top: 24px; margin-bottom: 8px; }
+    p { margin-bottom: 12px; color: #525f5a; }
+    .meta { color: #62695b; font-size: 0.9rem; margin-bottom: 24px; }
+    .section { margin-bottom: 32px; }
+    .ulist { margin-left: 20px; margin-bottom: 16px; }
+    .ulist li { margin-bottom: 6px; }
+    .tag { display: inline-block; background: #e8ebdf; border: 1px solid #dadfce; padding: 2px 6px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; margin-right: 4px; margin-bottom: 4px; }
+    @media print { body { background: white; padding: 20px; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Лоскутия</div>
+  <p class="tag">Roguelite</p><p class="tag">Puzzle</p><p class="tag">Score-Attack</p>
+</header>
+
+<section class="section">
+  <h1>О чём игра</h1>
+  <p>Вы — Швея Земель: шьете живой мир из лоскутов ландшафта. Каждый забег генерирует уникальный узор из тайлов, погоды и реликвий. Цель — собрать урожай, выполнив цель сезона, избегая потери нитей.</p>
+  <p>Механика насыщена смыслами: урожай × (1 + гармония). Гармония множит весь результат,려шь чтут соседства биомов, placement порядок и специальные эффекты.</p>
+</section>
+
+<section class="section">
+  <h1>Идея</h1>
+  <p>«Однажды больше» — потому что каждый забег — новая комбинация: другой набор тайлов, другая погода, другие реликвии. Множительный счёт создавает uspokoyivuyushchiy feedback: каждая укладка напрямую влияет на итог.</p>
+  <p>Визуальная identidad: тканевой стиль, пунктирные швы, тёплая бумажная подложка, ~8 цветов с уникальными узорами биомов.</p>
+</section>
+
+<section class="section">
+  <h1>Что делает игрок</h1>
+  <ol class="ulist">
+    <li>Погоду宣布 и-season цель.</li>
+    <li>Дообор руки: 5 тайлов из колоды.</li>
+    <li>Укладывайте до 4 тайлов на 5×5→6×6→7×7 поле.</li>
+    <li>Правила срабатывают в порядок укладки при Сборе.</li>
+    <li>Счёт = Σ Урожай × (1 + Σ Гармония).</li>
+    <li>Цель выполнена — получаете монеты и выбираете новый лоскут.</li>
+    <li>Цель не выполнена — теряете одну нить. Три потерянные нити — конец забега.</li>
+  </ol>
+</section>
+
+<section class="section">
+  <h1>Чем выделяется</h1>
+  <ul class="ulist">
+    <li>Множительный счёт: гармония усиливает весь результат, а не прибавляет.</li>
+    <li>Порядок срабатывания: тайлы работают в том порядке, в котором уложены.</li>
+    <li>Динамическая погода: 8 модификаторов, меняющих правила каждого сезона.</li>
+    <li>Драфт + лавка: Between региями вы получаете новые инструменты.</li>
+    <li>Боссы и события: каждый 4-й сезон — выбор с компромиссом и борьбой.</li>
+  </ul>
+</section>
+
+<section class="section">
+  <h1>Почему интересно играть</h1>
+  <p>Каждый забег — это Geschichte (история) из 12 сезонов, где вы наблюдаете, как ваш узор растёт. Момент «Сбора» — кульминация: тайлы вспыхивают числами, счёт тикает вверх, гармония умножает результат. Победа даёт катушки в Хроники, которые открывают новые тайлы и реликвии. Поражение — это не конец, а материал для следующего Attempt.</p>
+  <p>Забег занимает 30–40 минут. Есть ежедневный режим (общий seed) и бесконечный режим после победы.</p>
+</section>
+
+<footer class="meta">
+  Прототип «Лоскутии» · Браузерная игра · без скачивания · установки · регистрации ·
+  <a href="./" target="_blank">Играть ↗</a>
+</footer>
+
+</body>
+</html>

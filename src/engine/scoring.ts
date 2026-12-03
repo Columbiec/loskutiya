@@ -1,6 +1,6 @@
 import { tileById } from "../content/tiles";
 import { relicById } from "../content/relics";
-import type { Context, Biome, Placed, Piece } from "../content/schema";
+import type { Context, Biome, Placed } from "../content/schema";
 import { B } from "../content/balance";
 export interface Field {
   size: number;
@@ -44,11 +44,10 @@ function context(s: Field, tile: Placed): Context {
   const near = board.filter((p) => adjacent(pos, p.pos, n));
   const bio = new Set<Biome>();
   for (const p of near) {
-    bio.add(tileById[p.piece.type].biome);
     if (p.piece.type === "bridge") {
       bio.add("water");
       bio.add("field");
-    }
+    } else bio.add(tileById[p.piece.type].biome);
   }
   return {
     tile,
@@ -95,10 +94,7 @@ export function resolveScoring(s: Field, log = true): Score {
     if (b === "field")
       y += c.near.filter((p) => p.piece.type === "lake").length;
     if (b === "village")
-      y = Math.max(
-        0,
-        y - c.near.filter((p) => p.piece.type === "cliff").length,
-      );
+      y -= c.near.filter((p) => p.piece.type === "cliff").length;
     if (b === "marsh")
       h += 0.5 * c.near.filter((p) => p.piece.type === "bog").length;
     if (s.weather === "dry")
@@ -131,6 +127,7 @@ export function resolveScoring(s: Field, log = true): Score {
       if (b === "water") y = 0;
       if (b === "mountain") y++;
     }
+    if (def.base >= 0) y = Math.max(0, y);
     times = Math.min(times, B.echoCap);
     for (let i = 0; i < times; i++) {
       out.y += y;
@@ -151,17 +148,4 @@ export function resolveScoring(s: Field, log = true): Score {
   out.y = Math.max(0, out.y);
   out.total = Math.floor(out.y * (1 + out.h));
   return out;
-}
-export function previewScore(field: Field, piece?: Piece, pos?: number) {
-  if (!piece || pos === undefined) return resolveScoring(field, false);
-  return resolveScoring(
-    {
-      ...field,
-      board: [
-        ...field.board.filter((p) => p.pos !== pos),
-        { piece, pos, age: 0 },
-      ],
-    },
-    false,
-  );
 }

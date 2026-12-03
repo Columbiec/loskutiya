@@ -22,14 +22,20 @@ export const legacies: Legacy[] = [
   [
     "farmer",
     ["Фермер", "Farmer"],
-    ["Поля, вода и уютные хутора.", "Fields, water and quiet hamlets."],
+    [
+      "Ставьте поля у воды, а хутор окружайте разными лоскутами.",
+      "Fields, water and quiet hamlets.",
+    ],
     ["wheat", "garden", "mill", "lake", "hamlet", "orchard"],
     0,
   ],
   [
     "ranger",
     ["Лесничий", "Ranger"],
-    ["Соседние леса растут вместе.", "Build a canopy of neighboring forests."],
+    [
+      "Соединяйте рощи, а Лесника ставьте в один ряд или столбец с лесами.",
+      "Build a canopy of neighboring forests.",
+    ],
     ["grove", "grove", "oak", "pine", "forester", "hamlet"],
     0,
   ],
@@ -37,7 +43,7 @@ export const legacies: Legacy[] = [
     "miner",
     ["Горняк", "Miner"],
     [
-      "Горные цепи, шахты и водопады.",
+      "Ставьте шахты рядом с горами, а у гор оставляйте место водопадам.",
       "Mountain ranges, mines and waterfalls.",
     ],
     ["mine", "mine", "cliff", "falls", "ridge", "volcano"],
@@ -60,7 +66,10 @@ export const legacies: Legacy[] = [
   [
     "bogdweller",
     ["Болотник", "Marsh keeper"],
-    ["Риск и множители болот.", "Take risks with marsh multipliers."],
+    [
+      "Собирайте болота группами, чтобы Топь усиливала соседей.",
+      "Take risks with marsh multipliers.",
+    ],
     ["bog", "bog", "witch", "peat", "reeds", "wisp"],
     12,
   ],

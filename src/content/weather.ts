@@ -2,11 +2,17 @@ import type { Local } from "./schema";
 export const weather: Record<string, { name: Local; rule: Local }> = {
   dry: {
     name: ["Засуха", "Drought"],
-    rule: ["Вода −1 урожай, горы +1.", "Water −1 yield, mountains +1."],
+    rule: [
+      "Водные лоскуты теряют по 1 урожаю, горы получают по 1.",
+      "Water −1 yield, mountains +1.",
+    ],
   },
   rain: {
     name: ["Ливень", "Downpour"],
-    rule: ["Поля +1 урожай, горы −1.", "Fields +1 yield, mountains −1."],
+    rule: [
+      "Поля получают по 1 урожаю, горы теряют по 1.",
+      "Fields +1 yield, mountains −1.",
+    ],
   },
   fog: {
     name: ["Туман", "Fog"],
@@ -15,7 +21,7 @@ export const weather: Record<string, { name: Local; rule: Local }> = {
   frost: {
     name: ["Мороз", "Frost"],
     rule: [
-      "Леса не стареют, поселения +1 урожай.",
+      "В этот сезон леса не взрослеют. Поселения дают ещё по 1 урожаю.",
       "Forests do not age, villages +1 yield.",
     ],
   },
@@ -33,7 +39,7 @@ export const weather: Record<string, { name: Local; rule: Local }> = {
   eclipse: {
     name: ["Затмение", "Eclipse"],
     rule: [
-      "Мистика удваивает свою гармонию.",
+      "Мистические лоскуты дают вдвое больше гармонии.",
       "Mystic tiles double their harmony.",
     ],
   },

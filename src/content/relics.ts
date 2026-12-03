@@ -18,7 +18,7 @@ export const relics: Relic[] = [
     id: "lens",
     name: ["Лупа", "Lens"],
     rule: [
-      "Поселения с тремя соседями срабатывают дважды.",
+      "Поселения с тремя или четырьмя соседями приносят свои бонусы ещё раз.",
       "Villages with at least three neighbors repeat.",
     ],
     rarity: 2,
@@ -48,7 +48,7 @@ export const relics: Relic[] = [
     id: "needle",
     name: ["Золотая игла", "Golden needle"],
     rule: [
-      "Мистика приносит +0,5 гармонии.",
+      "Каждый мистический лоскут даёт ещё 0,5 гармонии.",
       "Mystic tiles gain +0.5 harmony.",
     ],
     rarity: 2,
@@ -124,7 +124,7 @@ export const relics: Relic[] = [
     id: "ribbon",
     name: ["Лента", "Ribbon"],
     rule: [
-      "При четырёх соседях +0,5 гармонии.",
+      "Каждый лоскут с четырьмя соседями даёт ещё 0,5 гармонии.",
       "Gain +0.5 harmony with four neighbors.",
     ],
     rarity: 1,
@@ -134,7 +134,7 @@ export const relics: Relic[] = [
     id: "knot",
     name: ["Узелок", "Knot"],
     rule: [
-      "Запас от 8 монет приносит ещё 2 при успехе.",
+      "Если до удачного сбора у вас было 8 монет или больше, получите ещё 2.",
       "Earn 2 extra coins on success with at least 8 saved.",
     ],
     rarity: 1,
@@ -164,7 +164,7 @@ export const relics: Relic[] = [
     id: "bead",
     name: ["Бусина", "Bead"],
     rule: [
-      "Рядом с тремя биомами +0,5 гармонии.",
+      "Лоскут даёт ещё 0,5 гармонии, если по соседству хотя бы три разных биома.",
       "Gain +0.5 harmony beside three distinct biomes.",
     ],
     rarity: 2,
@@ -174,7 +174,7 @@ export const relics: Relic[] = [
     id: "hook",
     name: ["Крючок", "Hook"],
     rule: [
-      "Рядом с водой и лесом +2 урожая.",
+      "Лоскут даёт ещё 2 урожая, если рядом есть и вода, и лес.",
       "Gain +2 yield beside water and forest.",
     ],
     rarity: 0,
@@ -184,7 +184,7 @@ export const relics: Relic[] = [
     id: "mirror",
     name: ["Зеркальце", "Mirror"],
     rule: [
-      "Одинокая мистика срабатывает дважды.",
+      "Мистические лоскуты без соседей приносят свои бонусы ещё раз.",
       "Isolated mystic tiles trigger twice.",
     ],
     rarity: 2,

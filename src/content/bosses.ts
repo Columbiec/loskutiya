@@ -3,21 +3,21 @@ export const bosses: Record<string, { name: Local; rule: Local }> = {
   drought: {
     name: ["Великая засуха", "Great drought"],
     rule: [
-      "Вода даёт 0 урожая, горы +1. Цель ×1,3.",
-      "Water yields zero, mountains +1. Target ×1.3.",
+      "Водные лоскуты сохраняют гармонию, но не дают урожая. Горы дают ещё по 1 урожаю. Цель выше на 30%.",
+      "Water keeps its harmony but yields nothing. Mountains gain 1 yield each. The target is 30% higher.",
     ],
   },
   locust: {
     name: ["Саранча", "Locust swarm"],
     rule: [
-      "После укладки саранча съедает один лес или поле.",
-      "After each stitch, a forest or field returns to the bag.",
+      "После первой укладки саранча уберёт один лес или поле, если они есть. Прогноз покажет, какой лоскут вернётся в колоду.",
+      "After your first placement, one forest or field tile returns to the deck, if present. The preview shows which one.",
     ],
   },
   tide: {
     name: ["Тёмный прилив", "Dark tide"],
     rule: [
-      "Прилив смывает и закрывает четыре клетки кромки.",
+      "В начале сезона вода закрывает четыре клетки на краю поля. Лоскуты с них возвращаются в колоду.",
       "The tide clears and seals four edge cells.",
     ],
   },

@@ -2,11 +2,12 @@
 export const B = {
   size: [5, 6, 7],
   targets: [
-    [12, 20, 36, 70],
-    [19, 42, 76, 125],
-    [28, 65, 112, 278],
+    [8, 16, 32, 58],
+    [15, 36, 68, 115],
+    [20, 54, 100, 240],
   ],
-  scale: [1, 1, 1],
+  seasonFlood: 1,
+  bossFlood: 4,
   endlessGrowth: 1.55,
   hand: 5,
   minHand: 3,

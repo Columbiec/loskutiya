@@ -62,7 +62,9 @@ export type Action =
   | { type: "discard"; ids: number[] }
   | { type: "move"; from: number; to: number }
   | { type: "buy" | "draft" | "choose" | "cut" | "upgrade"; index: number }
-  | { type: "advance" | "harvest" | "undo" | "expand" | "endless" };
+  | {
+      type: "skipDraft" | "advance" | "harvest" | "undo" | "expand" | "endless";
+    };
 const zero = (): Score => ({ y: 0, h: 0, c: 0, total: 0, steps: [] });
 function add(s: Game, type: string, loan = false) {
   const p = { id: s.nextId++, type, up: 0, loan };
@@ -109,6 +111,31 @@ function draw(s: Game) {
   while (pool.length < B.minHand) pool.push(add(s, "meadow", true));
   s.hand = sample(s, pool, handSize(s)).map((p) => p.id);
 }
+function floodCells(
+  region: number,
+  size: number,
+  offset: number,
+  boss: boolean,
+) {
+  if (region < 2) return [];
+  const edge = size - 1;
+  const ring = Array.from({ length: 4 * edge }, (_, i) => {
+    const step = i % edge;
+    if (i < edge) return step;
+    if (i < 2 * edge) return step * size + edge;
+    if (i < 3 * edge) return edge * size + edge - step;
+    return (edge - step) * size;
+  });
+  return Array.from(
+    { length: boss ? B.bossFlood : B.seasonFlood },
+    (_, i) => ring[(offset + i) % ring.length],
+  );
+}
+export function nextFlood(s: Game) {
+  return seasonInRegion(s) === 3
+    ? []
+    : floodCells(region(s), s.size, s.tide, seasonInRegion(s) === 2);
+}
 export function openSeason(s: Game, clear: boolean) {
   const r = region(s),
     i = seasonInRegion(s);
@@ -128,34 +155,9 @@ export function openSeason(s: Game, clear: boolean) {
         !(s.weather === "frost" && tileById[p.piece.type].biome === "forest"),
       ),
   }));
-  s.blocked = [];
-  if (s.boss === "tide") {
-    const ring = Array.from({ length: s.size ** 2 }, (_, j) => j).filter(
-      (j) =>
-        j < s.size ||
-        j % s.size === s.size - 1 ||
-        j >= s.size * (s.size - 1) ||
-        j % s.size === 0,
-    );
-    const n = s.size;
-    ring.sort((a, b) => {
-      const index = (x: number) =>
-        x < n
-          ? x
-          : x % n === n - 1
-            ? n - 1 + Math.floor(x / n)
-            : x >= n * (n - 1)
-              ? 2 * (n - 1) + (n - 1 - (x % n))
-              : 3 * (n - 1) + (n - 1 - Math.floor(x / n));
-      return index(a) - index(b);
-    });
-    s.blocked = Array.from(
-      { length: 4 },
-      (_, j) => ring[(s.tide + j) % ring.length],
-    );
-    s.tide += 4;
-    s.board = s.board.filter((p) => !s.blocked.includes(p.pos));
-  }
+  s.blocked = floodCells(r, s.size, s.tide, s.boss === "tide");
+  s.tide += s.blocked.length;
+  s.board = s.board.filter((p) => !s.blocked.includes(p.pos));
   if (s.weather === "wind" && s.board.length) {
     const empty = Array.from({ length: s.size ** 2 }, (_, j) => j).filter(
       (j) => !s.board.some((p) => p.pos === j) && !s.blocked.includes(j),
@@ -169,13 +171,15 @@ export function openSeason(s: Game, clear: boolean) {
   }
   s.target = Math.ceil(
     B.targets[Math.min(2, r)][i] *
-      B.scale[Math.min(2, r)] *
       (s.weather === "plenty" ? B.harvestYear : 1) *
       (s.boss === "drought" ? B.droughtBoss : 1) *
       (1 + s.debt / 100) *
       B.endlessGrowth ** Math.max(0, r - 2),
   );
   s.debt = 0;
+  openAttempt(s);
+}
+function openAttempt(s: Game) {
   s.used = 0;
   s.moved = false;
   s.discarded = false;
@@ -238,7 +242,7 @@ function applyPlace(s: Game, p: Piece, pos: number) {
     ...s.board.filter((t) => t.pos !== pos),
     { piece: p, pos, age: 0 },
   ];
-  if (s.boss === "locust") {
+  if (s.boss === "locust" && s.used === 0) {
     const victims = s.board.filter((t) =>
       ["forest", "field"].includes(tileById[t.piece.type].biome),
     );
@@ -248,10 +252,10 @@ function applyPlace(s: Game, p: Piece, pos: number) {
     }
   }
 }
-export function projected(s: Game, p: Piece, pos: number) {
+export function previewScore(s: Game, p: Piece, pos: number, log = false) {
   const copy = { ...s };
   applyPlace(copy, p, pos);
-  return resolveScoring(copy, false);
+  return resolveScoring(copy, log);
 }
 function offers(s: Game) {
   const pool = tiles
@@ -390,17 +394,27 @@ export function reduce(state: Game, a: Action): Game {
   if (a.type === "advance" && s.phase === "result") {
     if (!s.threads) {
       s.phase = "lost";
+    } else if (s.wonSeason && s.season === 12 && !s.completed) {
+      s.completed = true;
+      s.phase = "won";
     } else if (s.wonSeason) {
       offers(s);
       s.phase = "draft";
     } else {
-      if (seasonInRegion(s) !== 3) s.season++;
-      openSeason(s, false);
+      if (seasonInRegion(s) === 3) openAttempt(s);
+      else {
+        s.season++;
+        openSeason(s, false);
+      }
     }
     return s;
   }
   if (a.type === "draft" && s.phase === "draft" && s.draft[a.index]) {
     add(s, s.draft[a.index]);
+    s.phase = "shop";
+    return s;
+  }
+  if (a.type === "skipDraft" && s.phase === "draft") {
     s.phase = "shop";
     return s;
   }

@@ -13,7 +13,10 @@ export const tiles: Tile[] = [
     "forest",
     ["Роща", "Grove"],
     2,
-    ["+1 урожай за соседний лес.", "+1 yield per adjacent forest."],
+    [
+      "+1 к урожаю за каждый лес по соседству.",
+      "+1 yield per adjacent forest.",
+    ],
     (c) => ({ y: c.adj("forest") }),
   ),
   t(
@@ -22,7 +25,7 @@ export const tiles: Tile[] = [
     ["Старый дуб", "Old oak"],
     1,
     [
-      "+1 урожай за прожитый сезон, до +6.",
+      "+1 к урожаю за каждый сезон на поле. Максимум +6.",
       "+1 yield per season survived, up to 6.",
     ],
     (c) => ({ y: Math.min(6, c.tile.age) }),
@@ -33,7 +36,7 @@ export const tiles: Tile[] = [
     ["Лесник", "Forester"],
     1,
     [
-      "+0,5 гармонии за другой лес в линии, до +2.",
+      "+0,5 гармонии за каждый другой лес в том же ряду или столбце. Максимум +2.",
       "+0.5 harmony per other forest in line, up to 2.",
     ],
     (c) => ({ h: Math.min(2, c.line("forest") * 0.5) }),
@@ -43,7 +46,7 @@ export const tiles: Tile[] = [
     "field",
     ["Пшеничное поле", "Wheat field"],
     2,
-    ["+2 урожая рядом с водой.", "+2 yield beside water."],
+    ["Рядом с водой даёт ещё 2 урожая.", "+2 yield beside water."],
     (c) => ({ y: c.adj("water") ? 2 : 0 }),
   ),
   t(
@@ -51,7 +54,10 @@ export const tiles: Tile[] = [
     "field",
     ["Огород", "Garden"],
     1,
-    ["+1 урожай за соседнее поселение.", "+1 yield per adjacent village."],
+    [
+      "+1 к урожаю за каждое поселение по соседству.",
+      "+1 yield per adjacent village.",
+    ],
     (c) => ({ y: c.adj("village") }),
   ),
   t(
@@ -60,13 +66,13 @@ export const tiles: Tile[] = [
     ["Пастбище", "Pasture"],
     2,
     [
-      "+1 урожай за другое поле в ряду.",
+      "+1 к урожаю за каждое другое поле в том же ряду.",
       "+1 yield per other field in its row.",
     ],
     (c) => ({ y: c.line("field", true) }),
   ),
   t("lake", "water", ["Озеро", "Lake"], 1, [
-    "Каждое соседнее поле даёт +1 урожай.",
+    "Прибавляет по 1 к урожаю соседних полей.",
     "Each adjacent field gains +1 yield.",
   ]),
   t(
@@ -75,7 +81,7 @@ export const tiles: Tile[] = [
     ["Река", "River"],
     1,
     [
-      "+1 урожай за воду в связной группе, до +5.",
+      "+1 к урожаю за каждый лоскут в этой цепочке воды, включая реку. Максимум +5.",
       "+1 yield per connected water tile, up to 5.",
     ],
     (c) => ({ y: Math.min(c.group("water"), 5) }),
@@ -85,7 +91,7 @@ export const tiles: Tile[] = [
     "water",
     ["Водопад", "Waterfall"],
     0,
-    ["+1 гармония рядом с горой.", "+1 harmony beside a mountain."],
+    ["Рядом с горой даёт 1 гармонию.", "+1 harmony beside a mountain."],
     (c) => ({ h: c.adj("mountain") ? 1 : 0 }),
   ),
   t("cliff", "mountain", ["Утёс", "Cliff"], 3, [
@@ -98,7 +104,7 @@ export const tiles: Tile[] = [
     ["Шахта", "Mine"],
     2,
     [
-      "+2 урожая за соседнюю гору и +1 монета при сборе.",
+      "+2 к урожаю за каждую соседнюю гору. При удачном сборе даёт монету.",
       "+2 yield per adjacent mountain and +1 harvest coin.",
     ],
     (c) => ({ y: c.adj("mountain") * 2, c: 1 }),
@@ -109,13 +115,13 @@ export const tiles: Tile[] = [
     ["Хутор", "Hamlet"],
     2,
     [
-      "+0,5 гармонии за каждый биом по соседству.",
+      "+0,5 гармонии за каждый разный биом по соседству.",
       "+0.5 harmony per distinct adjacent biome.",
     ],
     (c) => ({ h: c.biomes * 0.5 }),
   ),
   t("meadow", "plain", ["Лужайка", "Meadow"], 1, [
-    "Даёт базовый урожай.",
+    "У лужайки нет бонусов за соседство.",
     "Produces its base yield.",
   ]),
   t(
@@ -124,7 +130,7 @@ export const tiles: Tile[] = [
     ["Вулкан", "Volcano"],
     0,
     [
-      "+1 гармония за каждые 3 горы на поле.",
+      "Даёт 1 гармонию за каждые три горы на поле, включая вулкан.",
       "+1 harmony for every 3 mountains.",
     ],
     (c) => ({ h: Math.floor(c.all("mountain") / 3) }),
@@ -134,7 +140,10 @@ export const tiles: Tile[] = [
     "village",
     ["Рынок", "Market"],
     1,
-    ["+1 монета за каждую пару соседей.", "+1 coin per pair of neighbors."],
+    [
+      "При удачном сборе даёт монету за каждых двух соседей.",
+      "+1 coin per pair of neighbors.",
+    ],
     (c) => ({ c: Math.floor(c.near.length / 2) }),
   ),
   t(
@@ -143,7 +152,7 @@ export const tiles: Tile[] = [
     ["Мельница", "Windmill"],
     1,
     [
-      "+3 урожая рядом и с водой, и с полем.",
+      "Даёт ещё 3 урожая, если рядом есть и вода, и поле.",
       "+3 yield beside both water and field.",
     ],
     (c) => ({ y: c.adj("water") && c.adj("field") ? 3 : 0 }),
@@ -154,13 +163,13 @@ export const tiles: Tile[] = [
     ["Руины", "Ruins"],
     0,
     [
-      "+1 гармония за каждые Руины, включая эти.",
+      "Даёт по 1 гармонии за каждый лоскут Руин на поле, включая этот.",
       "+1 harmony per Ruins tile, including itself.",
     ],
     (c) => ({ h: c.board.filter((p) => p.piece.type === "ruins").length }),
   ),
   t("echo", "magic", ["Эхо-камень", "Echo stone"], 0, [
-    "Сосед справа срабатывает ещё раз.",
+    "Лоскут вплотную справа приносит свой урожай, гармонию и монеты ещё раз.",
     "The tile to the right triggers again.",
   ]),
   t(
@@ -169,7 +178,7 @@ export const tiles: Tile[] = [
     ["Маяк", "Beacon"],
     1,
     [
-      "+1 урожай за каждую воду на поле.",
+      "+1 к урожаю за каждый водный лоскут на поле.",
       "+1 yield per water tile on the board.",
     ],
     (c) => ({ y: c.all("water") }),
@@ -180,7 +189,7 @@ export const tiles: Tile[] = [
     ["Топь", "Bog"],
     -1,
     [
-      "+1 гармония; соседние болота получают +0,5 гармонии.",
+      "Даёт 1 гармонию и прибавляет по 0,5 соседним болотам.",
       "+1 harmony; adjacent marshes gain +0.5 harmony.",
     ],
     () => ({ h: 1 }),
@@ -191,17 +200,17 @@ export const tiles: Tile[] = [
     ["Ведьмина хижина", "Witch hut"],
     2,
     [
-      "+2 гармонии, если на поле хотя бы 3 болота.",
+      "Даёт 2 гармонии, если на поле три болота или больше, включая хижину.",
       "+2 harmony with at least 3 marsh tiles.",
     ],
     (c) => ({ h: c.all("marsh") >= 3 ? 2 : 0 }),
   ),
   t("bridge", "plain", ["Мост", "Bridge"], 1, [
-    "Для связей считается водой и полем.",
-    "Counts as water and field for connections.",
+    "Для связей и реликвий считается водой и полем. Погода действует на него как на нейтральный лоскут.",
+    "Counts as both water and field for tile and relic bonuses. Weather treats it as neutral.",
   ]),
   t("patch", "plain", ["Заплатка", "Patch"], 0, [
-    "Может заменить лоскут, вернув его в колоду.",
+    "Можно положить поверх другого лоскута. Тот вернётся в колоду.",
     "May replace a tile and return it to the deck.",
   ]),
   t(
@@ -209,7 +218,7 @@ export const tiles: Tile[] = [
     "forest",
     ["Ельник", "Pinewood"],
     2,
-    ["+2 урожая на краю полотна.", "+2 yield on the edge."],
+    ["На краю поля даёт ещё 2 урожая.", "+2 yield on the edge."],
     (c) => ({ y: c.edge ? 2 : 0 }),
   ),
   t(
@@ -218,7 +227,7 @@ export const tiles: Tile[] = [
     ["Мшистый пень", "Mossy stump"],
     1,
     [
-      "+1 гармония рядом с лесом и болотом.",
+      "Даёт 1 гармонию, если рядом есть и лес, и болото.",
       "+1 harmony beside both forest and marsh.",
     ],
     (c) => ({ h: c.adj("forest") && c.adj("marsh") ? 1 : 0 }),
@@ -229,7 +238,7 @@ export const tiles: Tile[] = [
     ["Яблоневый сад", "Orchard"],
     2,
     [
-      "+1 гармония рядом с двумя полями.",
+      "Даёт 1 гармонию, если рядом хотя бы два поля.",
       "+1 harmony beside at least two fields.",
     ],
     (c) => ({ h: c.adj("field") >= 2 ? 1 : 0 }),
@@ -239,7 +248,10 @@ export const tiles: Tile[] = [
     "water",
     ["Ручей", "Brook"],
     2,
-    ["+1 урожай за соседнее поле.", "+1 yield per adjacent field."],
+    [
+      "+1 к урожаю за каждое поле по соседству.",
+      "+1 yield per adjacent field.",
+    ],
     (c) => ({ y: c.adj("field") }),
   ),
   t(
@@ -248,7 +260,7 @@ export const tiles: Tile[] = [
     ["Хребет", "Ridgeline"],
     2,
     [
-      "+1 урожай за другую гору в линии.",
+      "+1 к урожаю за каждую другую гору в том же ряду или столбце.",
       "+1 yield per other mountain in line.",
     ],
     (c) => ({ y: c.line("mountain") }),
@@ -258,7 +270,7 @@ export const tiles: Tile[] = [
     "mountain",
     ["Каменоломня", "Quarry"],
     2,
-    ["+2 урожая рядом с поселением.", "+2 yield beside a village."],
+    ["Рядом с поселением даёт ещё 2 урожая.", "+2 yield beside a village."],
     (c) => ({ y: c.adj("village") ? 2 : 0 }),
   ),
   t(
@@ -267,7 +279,7 @@ export const tiles: Tile[] = [
     ["Постоялый двор", "Wayside inn"],
     1,
     [
-      "+1 гармония при трёх соседях или больше.",
+      "Даёт 1 гармонию, если рядом три лоскута или больше.",
       "+1 harmony with three or more neighbors.",
     ],
     (c) => ({ h: c.near.length >= 3 ? 1 : 0 }),
@@ -278,7 +290,7 @@ export const tiles: Tile[] = [
     ["Ткацкая", "Weaving shed"],
     2,
     [
-      "+1 урожай за каждый вид соседнего биома.",
+      "+1 к урожаю за каждый разный биом по соседству.",
       "+1 yield per distinct adjacent biome.",
     ],
     (c) => ({ y: c.biomes }),
@@ -289,7 +301,7 @@ export const tiles: Tile[] = [
     ["Алтарь", "Altar"],
     2,
     [
-      "+0,5 гармонии за соседнюю мистику.",
+      "+0,5 гармонии за каждый мистический лоскут по соседству.",
       "+0.5 harmony per adjacent mystic tile.",
     ],
     (c) => ({ h: c.adj("magic") * 0.5 }),
@@ -299,7 +311,7 @@ export const tiles: Tile[] = [
     "magic",
     ["Каменный круг", "Stone circle"],
     2,
-    ["+2 урожая на краю полотна.", "+2 yield on the edge."],
+    ["На краю поля даёт ещё 2 урожая.", "+2 yield on the edge."],
     (c) => ({ y: c.edge ? 2 : 0 }),
   ),
   t(
@@ -307,7 +319,7 @@ export const tiles: Tile[] = [
     "marsh",
     ["Камыши", "Reed bed"],
     2,
-    ["+2 урожая рядом с водой.", "+2 yield beside water."],
+    ["Рядом с водой даёт ещё 2 урожая.", "+2 yield beside water."],
     (c) => ({ y: c.adj("water") ? 2 : 0 }),
   ),
   t(
@@ -323,7 +335,10 @@ export const tiles: Tile[] = [
     "marsh",
     ["Огоньки", "Wisps"],
     0,
-    ["+1,5 гармонии рядом с мистикой.", "+1.5 harmony beside a mystic tile."],
+    [
+      "Рядом с мистическим лоскутом даёт 1,5 гармонии.",
+      "+1.5 harmony beside a mystic tile.",
+    ],
     (c) => ({ h: c.adj("magic") ? 1.5 : 0 }),
   ),
 ];

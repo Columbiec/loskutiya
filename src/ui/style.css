@@ -1950,3 +1950,114 @@ input[type="range"] {
     min-height: 44px;
   }
 }
+
+.cell-name {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  right: 2px;
+  padding: 2px 3px;
+  color: #293d2d;
+  border-radius: 2px;
+  line-height: 1.05;
+  font:
+    600 clamp(8px, 0.72vw, 12px)/1.07 Georgia,
+    serif;
+  background: #f8efdaec;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.score-panel .formula-caption {
+  font-size: 0.61rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #66715d;
+  margin-top: 3px;
+}
+#touch-confirm {
+  padding: 5px 8px 7px;
+  border-radius: 8px;
+  background: #f8f4e8;
+  border: 1px solid #bec3ad;
+  text-align: center;
+}
+#touch-score {
+  display: block;
+  color: #445943;
+  font-size: 0.73rem;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+@media (min-width: 761px) {
+  .board-col {
+    max-width: clamp(335px, 46vh, 465px);
+  }
+  .game-grid {
+    grid-template-columns: minmax(175px, 1fr) minmax(335px, 1.56fr) minmax(
+        160px,
+        1fr
+      );
+  }
+  .score-panel,
+  .side-card,
+  .tutorial {
+    max-width: 335px;
+  }
+  .score-side {
+    justify-self: end;
+    width: 100%;
+    max-width: 335px;
+  }
+  .hand {
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .score-panel .formula-caption {
+    display: none;
+  }
+  .game-side {
+    order: 4;
+  }
+  .cell-name {
+    font-size: 8px;
+  }
+}
+
+.hand-panel {
+  grid-column: 1 / -1;
+}
+
+.board-note,
+.flood-note,
+.score-status {
+  margin: 6px 0;
+  color: #445943;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.board-note {
+  min-height: 2.7em;
+}
+.board .next-flood {
+  outline: 2px dashed #315c83;
+  outline-offset: -3px;
+}
+.board .move-from {
+  box-shadow: inset 0 0 0 2px #315c83;
+}
+#touch-confirm {
+  max-width: calc(100vw - 24px);
+}
+#touch-score {
+  white-space: normal;
+}
+@media (max-width: 760px) {
+  .score-panel .score-status {
+    grid-area: 4 / 1 / 5 / 4;
+    margin: 2px 0 0;
+  }
+}

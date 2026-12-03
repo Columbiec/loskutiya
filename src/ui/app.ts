@@ -19,7 +19,8 @@ import {
   seasonInRegion,
   places,
   validPos,
-  projected,
+  previewScore,
+  nextFlood,
   type Game,
   type Action,
 } from "../engine/game";
@@ -105,13 +106,17 @@ function clearPick() {
   from = null;
 }
 function apply(a: Action, show = true) {
+  const phase = g().phase;
   const n = reduce(g(), a);
   if (n === g()) return false;
   data.game = n;
   claim(data);
   store();
   clearPick();
-  if (show) render();
+  if (show) {
+    render();
+    if (n.phase !== phase) window.scrollTo(0, 0);
+  }
   return true;
 }
 const titleFor = (s: Game) =>
@@ -122,6 +127,7 @@ function nav(id: string, label: Key, ic: string) {
     icon(ic, 17) + "<span>" + t(label) + "</span>",
     "nav-link " +
       (page === id || (id === "home" && page === "game") ? "active" : ""),
+    'aria-label="' + t(label) + '"',
   );
 }
 function header() {
@@ -151,7 +157,7 @@ function footer() {
   );
 }
 function home() {
-  const active = data.game && !["lost", "won"].includes(g().phase);
+  const active = data.game && g().phase !== "lost";
   const cards = [
     ["daily", "daily", "day", "dayText"],
     ["chron", "chest", "chest", "chestText"],
@@ -235,7 +241,7 @@ function tileCard(def: Tile, action: string, up = 0, cl = "", attrs = "") {
     attrs +
     hint(l(def.rule)) +
     ">" +
-    swatch(def.biome) +
+    swatch(def.biome, def.id) +
     '<span class="tile-txt">' +
     tileInfo(def, up) +
     "</span></button>"
@@ -297,7 +303,7 @@ function atlas() {
           .map(
             (d) =>
               '<article class="tile-card">' +
-              swatch(d.biome) +
+              swatch(d.biome, d.id) +
               '<div class="tile-txt">' +
               tileInfo(d) +
               "</div></article>",
@@ -415,10 +421,14 @@ function bagCards(mode = "") {
         const d = tileById[p.type];
         return (
           "<div>" +
-          swatch(d.biome) +
+          swatch(d.biome, d.id) +
           "<span><b>" +
           l(d.name) +
           "</b><small>" +
+          (g().board.some((v) => v.piece.id === p.id)
+            ? t("placed") + " · "
+            : "") +
+          (p.loan ? t("loanTile") + " · " : "") +
           t("base") +
           " " +
           (d.base + p.up) +
@@ -574,7 +584,11 @@ function overlay() {
     body = bagCards();
   } else if (modal === "service") {
     title = t(service);
-    body = "<p>" + t("serviceText") + "</p>" + bagCards(service);
+    body =
+      "<p>" +
+      t(service === "cut" ? "cutText" : "serviceText") +
+      "</p>" +
+      bagCards(service);
   } else if (modal === "journal") {
     title = t("log");
     body = journal();
@@ -582,7 +596,15 @@ function overlay() {
     title = t("closeEarly");
     body =
       "<p>" +
-      t("earlyText") +
+      (resolveScoring(g(), false).total < g().target
+        ? t(
+            g().threads === 1
+              ? "lastThreadWarning"
+              : seasonInRegion(g()) === 3
+                ? "retryWarning"
+                : "missWarning",
+          )
+        : t("earlyText")) +
       '</p><div class="actions">' +
       act("collectNow", t("closeEarly"), "primary") +
       act("close", t("cancel")) +
@@ -628,7 +650,13 @@ function gameHead(s: Game) {
         " " +
         (region(s) + 1) +
         " · " +
-        t(s.mode === "daily" ? "day" : "normal"),
+        t(
+          s.mode === "daily"
+            ? "day"
+            : s.mode === "endless"
+              ? "infinite"
+              : "normal",
+        ),
       "mountain",
     ) +
     "<h1>" +
@@ -655,8 +683,9 @@ function targetPanel(s: Game) {
     '</h2><strong class="big-target">' +
     num(s.target) +
     '</strong><div class="divider"></div><small>' +
-    t("forecast") +
-    '</small><div class="forecast" id="forecast" aria-live="polite">' +
+    '<span id="score-label">' +
+    t("currentScore") +
+    '</span></small><div class="forecast" id="forecast" aria-live="polite">' +
     num(f.total) +
     '</div><div id="delta"></div><div class="meter"><i id="meter" style="width:' +
     Math.min(100, (f.total / s.target) * 100) +
@@ -664,7 +693,13 @@ function targetPanel(s: Game) {
     num(f.y) +
     " × " +
     num(1 + f.h) +
-    '</div><button class="primary wide harvest" data-act="harvest">' +
+    '</div><small class="formula-caption">' +
+    t("yield") +
+    " × (1 + " +
+    t("harmony") +
+    ')</small><p class="score-status" id="score-status" aria-live="polite">' +
+    scoreStatus(f.total, s.target) +
+    '</p><button class="primary wide harvest" data-act="harvest">' +
     icon("sprout") +
     t("collect") +
     "</button></div>" +
@@ -679,17 +714,38 @@ function targetPanel(s: Game) {
     "</aside>"
   );
 }
+function scoreStatus(total: number, target: number) {
+  return total >= target
+    ? t("targetReached")
+    : t("pointsLeft") + " " + num(target - total);
+}
+function boardInstruction(s: Game, picked: Piece | undefined) {
+  if (moving) return t(from === null ? "moveHint" : "moveDestination");
+  if (swapMode) return t("discardHint");
+  if (s.used >= places(s) || !s.hand.length) return t("doneHint");
+  return picked
+    ? l(tileById[picked.type].name) + " · " + t("placeHint")
+    : t("selectHint");
+}
 function quiltBoard(s: Game) {
+  const flood = nextFlood(s);
+  const picked = piece();
   return (
     '<div class="board-col"><div class="board-top"><strong>' +
     t("work") +
     "</strong><small>" +
+    t("season") +
+    " " +
+    (seasonInRegion(s) + 1) +
+    "/4 · " +
     t("stitches") +
     " " +
     s.used +
     " / " +
     places(s) +
-    '</small></div><div class="board" role="group" aria-label="' +
+    '</small></div><p class="board-note" id="board-note" aria-live="polite">' +
+    boardInstruction(s, picked) +
+    '</p><div class="board" role="group" aria-label="' +
     t("work") +
     '" style="--n:' +
     s.size +
@@ -697,10 +753,11 @@ function quiltBoard(s: Game) {
     Array.from({ length: s.size ** 2 }, (_, i) => {
       const cell = s.board.find((p) => p.pos === i),
         blocked = s.blocked.includes(i),
+        atRisk = flood.includes(i),
         def = cell ? tileById[cell.piece.type] : null;
       return (
         '<button class="cell ' +
-        (blocked ? "flood " : "") +
+        (blocked ? "flood " : atRisk ? "next-flood " : "") +
         (cell ? "occupied" : "blank") +
         '" data-cell="' +
         i +
@@ -710,17 +767,25 @@ function quiltBoard(s: Game) {
         ((i % s.size) + 1) +
         " · " +
         (def ? l(def.name) : t(blocked ? "flood" : "empty")) +
+        (atRisk ? " · " + t("nextFlood") : "") +
         '" ' +
         (def ? hint(l(def.name) + " · " + l(def.rule)) : "") +
         ">" +
         (def
-          ? swatch(def.biome)
+          ? swatch(def.biome, def.id) +
+            '<span class="cell-name">' +
+            l(def.name) +
+            "</span>"
           : blocked
             ? icon("cloud", 20)
             : '<span aria-hidden="true">+</span>') +
         "</button>"
       );
     }).join("") +
+    "</div>" +
+    (flood.length ? '<p class="flood-note">' + t("floodLegend") + "</p>" : "") +
+    '<div id="touch-confirm" hidden><small id="touch-score"></small>' +
+    act("confirm", t("commit") + icon("needle"), "primary") +
     '</div><div class="board-tools">' +
     act(
       "undo",
@@ -731,7 +796,7 @@ function quiltBoard(s: Game) {
     (s.relics.includes("compass")
       ? act(
           "move",
-          icon("swap", 16) + t("move"),
+          icon("swap", 16) + t(moving ? "cancel" : "move"),
           "text-btn",
           s.moved ? "disabled" : "",
         )
@@ -817,20 +882,10 @@ function handPanel(s: Game) {
       "swap",
       icon("swap", 16) + t(swapMode ? "cancel" : "swap"),
       "secondary small",
-      s.discarded || !s.hand.length ? "disabled" : "",
+      s.discarded || !s.hand.length || s.used >= places(s) ? "disabled" : "",
     ) +
     '</div><p class="hand-hint" id="hand-hint">' +
-    t(
-      moving
-        ? "moveHint"
-        : swapMode
-          ? "discardHint"
-          : s.used >= places(s)
-            ? "doneHint"
-            : selected === null
-              ? "selectHint"
-              : "placeHint",
-    ) +
+    t(swapMode ? "discardHint" : s.discarded ? "swapUsed" : "handHint") +
     '</p><div class="hand">' +
     s.hand
       .map((id, i) => {
@@ -861,9 +916,7 @@ function handPanel(s: Game) {
           swapIds.length ? "" : "disabled",
         )
       : "") +
-    '<div id="touch-confirm" hidden>' +
-    act("confirm", t("commit") + icon("needle"), "primary") +
-    "</div></section>"
+    "</section>"
   );
 }
 function play(s: Game) {
@@ -873,14 +926,17 @@ function play(s: Game) {
     targetPanel(s) +
     quiltBoard(s) +
     rightPanel(s) +
-    "</div>" +
-    handPanel(s)
+    handPanel(s) +
+    "</div>"
   );
 }
 function animPanel(s: Game) {
   const st = s.last.steps[Math.max(0, anim)];
   const shown = s.last.steps.slice(0, anim + 1),
-    y = shown.reduce((a, p) => a + p.y, 0),
+    y = Math.max(
+      0,
+      shown.reduce((a, p) => a + p.y, 0),
+    ),
     h = shown.reduce((a, p) => a + p.h, 0);
   return (
     gameHead(s) +
@@ -926,8 +982,13 @@ function animPanel(s: Game) {
         '<div class="cell ' +
         (i === st?.pos ? "scoring" : "") +
         '">' +
-        (p ? swatch(tileById[p.piece.type].biome) : "") +
-        (i === st?.pos ? '<span class="float">+' + num(st.y) + "</span>" : "") +
+        (p ? swatch(tileById[p.piece.type].biome, p.piece.type) : "") +
+        (i === st?.pos
+          ? '<span class="float">' +
+            (st.y > 0 ? "+" : "") +
+            num(st.y) +
+            "</span>"
+          : "") +
         "</div>"
       );
     }).join("") +
@@ -939,6 +1000,15 @@ function stage(s: Game) {
   if (s.phase === "result" && anim >= 0) return animPanel(s);
   let main = "";
   if (s.phase === "result") {
+    const next = s.wonSeason
+      ? s.season === 12 && !s.completed
+        ? "finishRun"
+        : "draft"
+      : !s.threads
+        ? "finishRun"
+        : seasonInRegion(s) === 3
+          ? "retrySeason"
+          : "nextSeason";
     main =
       '<div class="outcome">' +
       icon(s.wonSeason ? "sprout" : "spool", 42) +
@@ -960,7 +1030,7 @@ function stage(s: Game) {
         s.wonSeason ? "+" + s.income : "−1",
       ) +
       '<div class="actions">' +
-      act("advance", t("next") + icon("arrow"), "primary") +
+      act("advance", t(next) + icon("arrow"), "primary") +
       act("journal", t("log")) +
       "</div></div>";
   }
@@ -969,7 +1039,8 @@ function stage(s: Game) {
       heading(t("draft"), t("draftText")) +
       '<div class="draft-grid">' +
       s.draft.map((id, i) => tileCard(tileById[id], "draft:" + i)).join("") +
-      "</div>";
+      "</div>" +
+      act("skipDraft", t("skipDraft"), "secondary");
   if (s.phase === "shop") {
     main =
       heading(t("shop"), t("shopLead")) +
@@ -1015,24 +1086,37 @@ function stage(s: Game) {
               icon("coin", 14),
             "secondary",
             s.coins < [B.cutPrice, B.upgradePrice, B.handPrice][i] ||
-              (k === "expand" && s.handBonus + B.hand >= B.maxHand)
+              (k === "expand" && s.handBonus + B.hand >= B.maxHand) ||
+              (k === "cut" && s.deck.filter((p) => !p.loan).length <= B.minHand)
               ? "disabled"
               : "",
           ),
         )
         .join("") +
       "</div>" +
-      act("advance", t("leave") + icon("arrow"), "primary shop-leave");
+      act(
+        "advance",
+        t(seasonInRegion(s) === 3 ? "leaveRegion" : "nextSeason") +
+          icon("arrow"),
+        "primary shop-leave",
+      );
   }
   if (s.phase === "event") {
     const e = events[s.event];
     main =
       flag(t("event"), "flag") +
-      heading(l(e.name)) +
+      heading(l(e.name), t("regionEvent")) +
       '<div class="event-options">' +
       e.choices
         .map((v, i) =>
-          act("choose:" + i, l(v.name) + icon("arrow"), "secondary"),
+          act(
+            "choose:" + i,
+            (v.thread && v.extra && s.threads >= B.threads
+              ? t("eventMeadow")
+              : l(v.name)) + icon("arrow"),
+            "secondary",
+            v.thread && s.threads >= B.threads && !v.extra ? "disabled" : "",
+          ),
         )
         .join("") +
       "</div>";
@@ -1194,17 +1278,23 @@ function harvest() {
 function piece() {
   return g().deck.find((p) => p.id === selected);
 }
-function forecast(pos: number) {
-  if (page !== "game" || g().phase !== "lay") return;
+function forecast(pos: number): boolean {
+  if (page !== "game" || g().phase !== "lay") return false;
   const p = piece();
   if (!p || !validPos(g(), p, pos) || g().used >= places(g())) {
     resetForecast();
-    return;
+    if (p && g().used < places(g())) {
+      const note = app.querySelector("#board-note");
+      if (note)
+        note.textContent = t(g().blocked.includes(pos) ? "flood" : "needEmpty");
+    }
+    return false;
   }
   aim = pos;
   const s = g(),
-    f = projected(s, p, pos),
-    base = resolveScoring(s, false).total;
+    f = previewScore(s, p, pos, true),
+    previous = resolveScoring(s),
+    base = previous.total;
   app
     .querySelectorAll(".cell")
     .forEach((e) => e.classList.remove("aim", "neighbor", "affected"));
@@ -1216,9 +1306,8 @@ function forecast(pos: number) {
         .querySelector('[data-cell="' + tile.pos + '"]')
         ?.classList.add("neighbor");
   }
-  const after = reduce(s, { type: "place", id: p.id, pos });
-  const steps = resolveScoring(after).steps,
-    before = resolveScoring(s).steps;
+  const steps = f.steps,
+    before = previous.steps;
   for (const old of s.board) {
     const sum = (list: typeof steps) =>
       list
@@ -1230,27 +1319,54 @@ function forecast(pos: number) {
         .querySelector('[data-cell="' + old.pos + '"]')
         ?.classList.add("affected");
   }
-  const el = app.querySelector("#forecast");
-  if (el) el.textContent = num(f.total);
+  const note = app.querySelector("#board-note");
+  if (note) {
+    const removed = s.board.find(
+      (tile) =>
+        tile.pos !== pos && !steps.some((step) => step.id === tile.piece.id),
+    );
+    const replaced = s.board.find((tile) => tile.pos === pos);
+    const name = l(tileById[p.type].name);
+    note.textContent = !steps.some((step) => step.id === p.id)
+      ? t("locustNew")
+      : removed
+        ? t("locustOther") + " " + l(tileById[removed.piece.type].name)
+        : replaced
+          ? t("patchReplaces") + " " + l(tileById[replaced.piece.type].name)
+          : name + " · " + t("forecast");
+    if (nextFlood(s).includes(pos)) note.textContent += " · " + t("nextFlood");
+  }
+  updateScore(f, true);
+  const peek = app.querySelector("#touch-score");
+  if (peek)
+    peek.textContent =
+      (note?.textContent ?? "") + " · " + num(f.total) + " / " + s.target;
   const d = app.querySelector("#delta");
   if (d) d.textContent = (f.total >= base ? "+" : "") + num(f.total - base);
-  const formula = app.querySelector("#formula");
-  if (formula) formula.textContent = num(f.y) + " × " + num(1 + f.h);
-  const meter = app.querySelector<HTMLElement>("#meter");
-  if (meter)
-    meter.style.width = Math.min(100, (f.total / s.target) * 100) + "%";
+  return true;
 }
 function resetForecast() {
   aim = null;
+  const box = app.querySelector<HTMLElement>("#touch-confirm");
+  if (box) box.hidden = true;
   app
     .querySelectorAll(".aim,.neighbor,.affected")
     .forEach((e) => e.classList.remove("aim", "neighbor", "affected"));
   if (page !== "game" || !g() || g().phase !== "lay") return;
-  const f = resolveScoring(g(), false);
-  const el = app.querySelector("#forecast");
-  if (el) el.textContent = num(f.total);
+  const picked = piece();
+  const note = app.querySelector("#board-note");
+  if (note) note.textContent = boardInstruction(g(), picked);
+  updateScore(resolveScoring(g(), false), false);
   const d = app.querySelector("#delta");
   if (d) d.textContent = "";
+}
+function updateScore(f: ReturnType<typeof resolveScoring>, preview: boolean) {
+  const el = app.querySelector("#forecast");
+  if (el) el.textContent = num(f.total);
+  const label = app.querySelector("#score-label");
+  if (label) label.textContent = t(preview ? "forecast" : "currentScore");
+  const status = app.querySelector("#score-status");
+  if (status) status.textContent = scoreStatus(f.total, g().target);
   const form = app.querySelector("#formula");
   if (form) form.textContent = num(f.y) + " × " + num(1 + f.h);
   const meter = app.querySelector<HTMLElement>("#meter");
@@ -1259,6 +1375,9 @@ function resetForecast() {
 }
 function place(pos: number) {
   if (selected !== null && apply({ type: "place", id: selected, pos })) {
+    app
+      .querySelector<HTMLElement>('[data-cell="' + pos + '"]')
+      ?.focus({ preventScroll: true });
     tone("place");
   }
 }
@@ -1273,6 +1392,9 @@ function select(id: number) {
     moving = false;
   }
   render();
+  app
+    .querySelector<HTMLElement>('[data-act="pick:' + id + '"]')
+    ?.focus({ preventScroll: true });
   if (selected !== null && matchMedia("(pointer:coarse)").matches)
     app
       .querySelector(".board")
@@ -1362,16 +1484,18 @@ function clickAct(raw: string) {
     case "swapDone":
       apply({ type: "discard", ids: swapIds });
       return;
-    case "move":
+    case "move": {
+      const wasMoving = moving;
       clearPick();
-      moving = true;
+      moving = !wasMoving;
       render();
       return;
+    }
     case "confirm":
       if (aim !== null) place(aim);
       return;
     case "harvest":
-      if (g().used < places(g()) && g().hand.length) {
+      if (resolveScoring(g(), false).total < g().target) {
         openDialog("early");
         return;
       }
@@ -1396,6 +1520,7 @@ function clickAct(raw: string) {
       if (apply({ type: id, index: ix }) && id === "buy") tone("buy");
       return;
     case "advance":
+    case "skipDraft":
     case "endless":
     case "expand":
       apply({ type: id });
@@ -1447,8 +1572,19 @@ function cellClick(pos: number, touch: boolean) {
   if (moving) {
     if (from === null && g().board.some((p) => p.pos === pos)) {
       from = pos;
-      app.querySelector('[data-cell="' + pos + '"]')?.classList.add("aim");
-    } else if (from !== null) apply({ type: "move", from, to: pos });
+      const note = app.querySelector("#board-note");
+      if (note) note.textContent = t("moveDestination");
+      app
+        .querySelector('[data-cell="' + pos + '"]')
+        ?.classList.add("move-from");
+    } else if (from === pos) {
+      from = null;
+      render();
+    } else if (from !== null && !apply({ type: "move", from, to: pos })) {
+      const note = app.querySelector("#board-note");
+      if (note)
+        note.textContent = t(g().blocked.includes(pos) ? "flood" : "needEmpty");
+    }
     return;
   }
   if (selected === null) {
@@ -1459,15 +1595,11 @@ function cellClick(pos: number, touch: boolean) {
       );
     return;
   }
-  if (touch && aim !== pos) {
-    forecast(pos);
-    if (aim !== null) {
-      const box = app.querySelector<HTMLElement>("#touch-confirm");
-      if (box) box.hidden = false;
-    }
-    return;
-  }
-  place(pos);
+  if (!forecast(pos)) return;
+  if (touch) {
+    const box = app.querySelector<HTMLElement>("#touch-confirm");
+    if (box) box.hidden = false;
+  } else place(pos);
 }
 let lastTouch = false,
   held = false,
@@ -1513,10 +1645,16 @@ app.addEventListener("click", (e) => {
     cellClick(Number(el.dataset.cell), lastTouch);
   else if (el.dataset.act) clickAct(el.dataset.act);
 });
+app.addEventListener("focusin", (e) => {
+  const cell = (e.target as HTMLElement).dataset.cell;
+  if (cell !== undefined && selected !== null && !lastTouch)
+    forecast(Number(cell));
+});
 app.addEventListener("pointerover", (e) => {
-  if (e.pointerType === "touch") return;
+  if (e.pointerType !== "mouse") return;
   const c = (e.target as Element).closest<HTMLElement>("[data-cell]");
-  if (c && selected !== null) forecast(Number(c.dataset.cell));
+  if (c && selected !== null && Number(c.dataset.cell) !== aim)
+    forecast(Number(c.dataset.cell));
 });
 app.addEventListener("pointerout", (e) => {
   if (
@@ -1528,7 +1666,7 @@ app.addEventListener("pointerout", (e) => {
 });
 app.addEventListener("dragstart", (e) => {
   const tile = (e.target as Element).closest<HTMLElement>("[data-tile]");
-  if (tile && g().used < places(g())) {
+  if (tile && !swapMode && !moving && g().used < places(g())) {
     selected = Number(tile.dataset.tile);
     e.dataTransfer?.setData("text/plain", String(selected));
     tile.classList.add("selected");
@@ -1538,14 +1676,14 @@ app.addEventListener("dragover", (e) => {
   const cell = (e.target as Element).closest<HTMLElement>("[data-cell]");
   if (cell && selected !== null) {
     e.preventDefault();
-    forecast(Number(cell.dataset.cell));
+    if (Number(cell.dataset.cell) !== aim) forecast(Number(cell.dataset.cell));
   }
 });
 app.addEventListener("drop", (e) => {
   const cell = (e.target as Element).closest<HTMLElement>("[data-cell]");
   if (cell && selected !== null) {
     e.preventDefault();
-    place(Number(cell.dataset.cell));
+    if (forecast(Number(cell.dataset.cell))) place(Number(cell.dataset.cell));
   }
 });
 app.addEventListener("input", (e) => {
@@ -1623,8 +1761,9 @@ document.addEventListener("keydown", (e) => {
     ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)
   ) {
     e.preventDefault();
+    const focusCell = (document.activeElement as HTMLElement)?.dataset.cell;
     let next =
-      (aim ?? -1) +
+      (focusCell !== undefined ? Number(focusCell) : (aim ?? -1)) +
       ({
         ArrowUp: -g().size,
         ArrowDown: g().size,
@@ -1637,10 +1776,6 @@ document.addEventListener("keydown", (e) => {
       ?.focus({ preventScroll: true });
     forecast(next);
     return;
-  }
-  if (k === "Enter" && selected !== null && aim !== null) {
-    e.preventDefault();
-    place(aim);
   }
 });
 if (debug) {

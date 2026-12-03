@@ -1,3 +1,4 @@
+import { B } from "../content/balance";
 import type { Game } from "./game";
 import type { Lang } from "../content/schema";
 import { unlocks } from "../content/legacies";
@@ -90,7 +91,9 @@ export function claim(s: Save) {
   const g = s.game;
   if (!g || !["won", "lost"].includes(g.phase) || g.harvests <= g.claimed)
     return;
-  const spools = g.harvests - g.claimed + (g.phase === "won" ? 6 : 0);
+  const spools =
+    (g.harvests - g.claimed) * B.spoolSeason +
+    (g.phase === "won" ? B.spoolWin : 0);
   g.claimed = g.harvests;
   s.spools += spools;
   s.records.unshift({
