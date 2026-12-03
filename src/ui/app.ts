@@ -1160,9 +1160,33 @@ function debugPanel() {
     "</div></details>"
   );
 }
+function dialogControls(dialog: HTMLDialogElement) {
+  return [
+    ...dialog.querySelectorAll<HTMLElement>("button,input,select,a[href]"),
+  ].filter(
+    (control) =>
+      control.tabIndex >= 0 &&
+      !control.matches(":disabled") &&
+      control.getClientRects().length > 0 &&
+      getComputedStyle(control).visibility === "visible",
+  );
+}
+function dialogFocusKey(control: HTMLElement) {
+  return (
+    control.id ||
+    control.dataset.act ||
+    control.dataset.setting ||
+    control.getAttribute("href")
+  );
+}
 function render() {
-  const y = window.scrollY,
-    had = !!app.querySelector("dialog");
+  const y = window.scrollY;
+  const active = document.activeElement;
+  const focusKey =
+    active instanceof HTMLElement &&
+    app.querySelector("dialog")?.contains(active)
+      ? dialogFocusKey(active)
+      : null;
   document.documentElement.lang = data.settings.lang;
   document.documentElement.className = [
     data.settings.reduced ? "reduce" : "",
@@ -1195,10 +1219,14 @@ function render() {
     (modal ? '<div class="scrim"></div>' + overlay() : "") +
     '<div class="popup-tip" id="tip" role="status" hidden></div>';
   document.body.classList.toggle("has-modal", !!modal);
-  if (modal && !had)
-    app
-      .querySelector<HTMLElement>("dialog button")
-      ?.focus({ preventScroll: true });
+  const dialog = app.querySelector("dialog");
+  if (dialog) {
+    const controls = dialogControls(dialog);
+    const restored = focusKey
+      ? controls.find((control) => dialogFocusKey(control) === focusKey)
+      : undefined;
+    (restored ?? controls[0])?.focus({ preventScroll: true });
+  }
   window.scrollTo(0, y);
   if (page === "game" && selected !== null && aim !== null) forecast(aim);
 }
@@ -1717,6 +1745,12 @@ app.addEventListener("change", (e) => {
   store();
   render();
 });
+const arrowDirections = new Map<string, [number, number]>([
+  ["ArrowUp", [-1, 0]],
+  ["ArrowDown", [1, 0]],
+  ["ArrowLeft", [0, -1]],
+  ["ArrowRight", [0, 1]],
+]);
 document.addEventListener("keydown", (e) => {
   engage(data.settings);
   lastTouch = false;
@@ -1726,11 +1760,9 @@ document.addEventListener("keydown", (e) => {
       closeDialog();
     }
     if (e.key === "Tab") {
-      const nodes = [
-        ...app.querySelectorAll<HTMLElement>(
-          "dialog button:not(:disabled),dialog select,dialog input,dialog a",
-        ),
-      ];
+      const dialog = app.querySelector("dialog");
+      if (!dialog) return;
+      const nodes = dialogControls(dialog);
       const first = nodes[0],
         last = nodes[nodes.length - 1];
       if (e.shiftKey && document.activeElement === first) {
@@ -1764,21 +1796,20 @@ document.addEventListener("keydown", (e) => {
     if (id !== undefined) select(id);
     return;
   }
-  if (
-    selected !== null &&
-    ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)
-  ) {
+  const direction = arrowDirections.get(k);
+  if (selected !== null && direction) {
     e.preventDefault();
     const focusCell = (document.activeElement as HTMLElement)?.dataset.cell;
-    let next =
-      (focusCell !== undefined ? Number(focusCell) : (aim ?? -1)) +
-      ({
-        ArrowUp: -g().size,
-        ArrowDown: g().size,
-        ArrowLeft: -1,
-        ArrowRight: 1,
-      }[k] ?? 0);
-    next = Math.min(g().size ** 2 - 1, Math.max(0, next));
+    const pos = focusCell === undefined ? aim : Number(focusCell);
+    let next = 0;
+    if (pos !== null) {
+      const { size } = g();
+      const [rowDelta, colDelta] = direction;
+      const row = Math.floor(pos / size) + rowDelta;
+      const col = (pos % size) + colDelta;
+      if (row < 0 || row >= size || col < 0 || col >= size) return;
+      next = row * size + col;
+    }
     app
       .querySelector<HTMLElement>('[data-cell="' + next + '"]')
       ?.focus({ preventScroll: true });
